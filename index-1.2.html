@@ -113,6 +113,53 @@
   code{background:#eef2f9;padding:2px 7px;border-radius:6px;font-size:14px}
 
   footer{background:var(--navy);color:#cfe0f5;text-align:center;padding:30px 16px;font-size:14px;margin-top:60px}
+
+  /* Pop-out portraits (hero) */
+  .members{margin:44px 0 100px}
+  .portrait{position:relative;width:250px;height:300px;perspective:900px;transform-style:preserve-3d;transition:transform .25s ease-out;animation:pop 1.1s cubic-bezier(.2,1.3,.4,1) backwards}
+  .portrait:nth-child(2){animation-delay:.25s}
+  .portrait img{width:100%;height:100%;object-fit:cover;border-radius:20px;display:block;box-shadow:0 34px 60px rgba(0,0,0,.5);transform:translateZ(60px);animation:float 5s ease-in-out infinite}
+  .portrait:nth-child(2) img{animation-delay:-2.5s}
+  .ring{position:absolute;inset:-14px;border-radius:28px;border:2px solid rgba(244,162,97,.7);box-shadow:0 0 36px rgba(244,162,97,.45);transform:translateZ(20px);animation:glow 3s ease-in-out infinite;pointer-events:none}
+  .pname{position:absolute;left:0;right:0;bottom:-70px;transform:translateZ(80px);text-align:center;text-shadow:0 4px 14px rgba(0,0,0,.6)}
+  .pname b{display:block;font-size:20px}
+  .pname span{font-size:14px;color:#cfe0f5}
+  @keyframes pop{from{opacity:0;transform:translateY(70px) scale(.7) rotate(-5deg)}to{opacity:1;transform:none}}
+  @keyframes float{0%,100%{transform:translateZ(60px) translateY(0)}50%{transform:translateZ(60px) translateY(-12px)}}
+  @keyframes glow{0%,100%{box-shadow:0 0 30px rgba(244,162,97,.35)}50%{box-shadow:0 0 62px rgba(244,162,97,.85)}}
+  @media(max-width:600px){.portrait{width:190px;height:230px}}
+
+  /* Hero stage: left person, centre story, right person */
+  .stage{display:grid;grid-template-columns:270px 1fr 270px;align-items:center;gap:24px;width:100%;max-width:1320px;margin:0 auto;position:relative;z-index:1}
+  .person{display:flex;flex-direction:column;align-items:center}
+  .hero.on .person.left{animation:fromLeft 1.3s cubic-bezier(.2,1,.3,1) backwards}
+  .hero.on .person.right{animation:fromRight 1.3s .3s cubic-bezier(.2,1,.3,1) backwards}
+  .portrait{width:250px;height:300px;animation:none}
+  .portrait:nth-child(2){animation:none}
+  .pname{position:static;transform:none;margin-top:28px;text-align:center}
+  .hero.on .pname{animation:fadeUp .9s 1.6s backwards}
+  .pname b{display:block;font-size:20px}
+  .pname span{font-size:14px;color:#cfe0f5}
+  .center{text-align:center}
+  .hero.on .center>*{animation:fadeUp .9s backwards}
+  .center .uni{animation-delay:.2s}
+  .center h1{animation-delay:.5s;margin:18px auto}
+  .center .course{animation-delay:.9s}
+  .trafficline{display:block;width:100%;max-width:440px;height:90px;margin:20px auto 10px;overflow:visible;animation-delay:1.1s}
+  .trafficline polyline{fill:none;stroke:#f4a261;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 6px rgba(244,162,97,.8))}
+  .center .instructor{animation-delay:1.9s;color:#e6eef9}
+  .center .hero-btns{animation-delay:2.2s}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+  @keyframes fromLeft{from{opacity:0;transform:translateX(-240px) rotate(-8deg)}to{opacity:1;transform:none}}
+  @keyframes fromRight{from{opacity:0;transform:translateX(240px) rotate(8deg)}to{opacity:1;transform:none}}
+  .hero.on .trafficline polyline{animation:draw 2.6s 1.4s ease forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .members{margin:30px 0}
+  @media(max-width:860px){
+    .stage{grid-template-columns:1fr 1fr;gap:18px}
+    .center{grid-column:1/-1;order:-1}
+    .portrait{width:170px;height:205px}
+  }
 </style>
 </head>
 <body>
@@ -122,6 +169,7 @@
 <nav>
   <a href="#top">Home</a>
   <a href="#data">Data</a>
+  <a href="#video">Video</a>
   <a href="#dashboard">Dashboard</a>
   <a href="#models">Models</a>
   <a href="#accidents">Accidents</a>
@@ -135,17 +183,26 @@
 <!-- HERO -->
 <header class="hero" id="top">
   <canvas id="bg"></canvas>
-  <div class="uni">Mohammad Ali Jinnah University, Karachi &middot; BE CSE AM</div>
-  <h1 class="reveal">Machine Learning for Karachi Traffic: Congestion Prediction and Accident Detection</h1>
-  <div class="course reveal d1">Complex Engineering Problem &middot; Introduction to Machine Learning (CS4640)</div>
-  <div class="members reveal d2">
-    <div class="member"><b>Azlan</b><span>FA23-BECE-0010</span></div>
-    <div class="member"><b>Love Kumar</b><span>FA23-BECE-0042</span></div>
-  </div>
-  <div class="instructor reveal d3">Course Instructor: Engr. Dr. Akram Hussain</div>
-  <div class="reveal d3" style="margin-top:26px">
-    <a class="btn primary" href="#dashboard">Open the prediction dashboard</a>
-    <a class="btn ghost" href="#data">Start the story</a>
+  <div class="stage">
+    <div class="person left">
+      <div class="portrait" data-tilt><div class="ring"></div><img src="figures/azlan.png" alt="Azlan"></div>
+      <div class="pname"><b>Azlan</b><span>FA23-BECE-0010</span></div>
+    </div>
+    <div class="center">
+      <div class="uni">Mohammad Ali Jinnah University, Karachi &middot; BE CSE AM</div>
+      <h1>Machine Learning for Karachi Traffic: Congestion Prediction and Accident Detection</h1>
+      <div class="course">Complex Engineering Problem &middot; Introduction to Machine Learning (CS4640)</div>
+      <svg class="trafficline" viewBox="0 0 420 90" aria-hidden="true"><polyline pathLength="1" points="0,70 40,60 80,64 120,40 160,46 200,20 240,34 280,14 320,40 360,30 420,58"/></svg>
+      <div class="instructor">Course Instructor: Engr. Dr. Akram Hussain</div>
+      <div class="hero-btns">
+        <a class="btn primary" href="#dashboard">Open the prediction dashboard</a>
+        <a class="btn ghost" href="#data">Start the story</a>
+      </div>
+    </div>
+    <div class="person right">
+      <div class="portrait" data-tilt><div class="ring"></div><img src="figures/lovekumar.png" alt="Love Kumar"></div>
+      <div class="pname"><b>Love Kumar</b><span>FA23-BECE-0042</span></div>
+    </div>
   </div>
   <div class="scroll-cue">Scroll</div>
 </header>
@@ -175,6 +232,18 @@
     <div class="figure wide reveal"><img src="figures/eda_hourly.png" alt="Mean travel time by hour for each route"><figcaption>Mean travel time by hour for each route. Shahrah-e-Faisal is the slowest corridor, University Road the fastest.</figcaption></div>
   </div>
 </section>
+
+<!-- SUMMARY VIDEO -->
+<section class="band" id="video">
+  <div>
+    <div class="kicker">Summary video</div>
+    <h2 class="reveal">The whole project in 80 seconds</h2>
+    <p class="lead reveal">A narrated summary of the problem, the models, the accident detector, the Sindh history and the routes.</p>
+    <div class="figure reveal" style="max-width:900px;margin-top:20px"><video controls preload="metadata" playsinline style="width:100%;border-radius:12px;display:block" src="karachi_traffic_cep_summary.mp4"></video></div>
+  </div>
+</section>
+
+
 
 <!-- DASHBOARD -->
 <section class="band" id="dashboard">
@@ -405,6 +474,16 @@
   init(); draw();
 })();
 
+// ---------- Tilt effect on hero portraits ----------
+document.querySelectorAll('[data-tilt]').forEach(el=>{
+  el.addEventListener('mousemove',e=>{
+    const r=el.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+    el.style.transform=`rotateX(${(-y*16).toFixed(2)}deg) rotateY(${(x*16).toFixed(2)}deg) scale(1.05)`;
+  });
+  el.addEventListener('mouseleave',()=>{ el.style.transform=''; });
+});
+
 // ---------- Scroll progress and reveal ----------
 const bar = document.getElementById('progress');
 addEventListener('scroll', () => {
@@ -412,9 +491,15 @@ addEventListener('scroll', () => {
   bar.style.width = (scrollY / h * 100) + '%';
 }, {passive:true});
 const io = new IntersectionObserver(es => es.forEach(e => {
-  if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-}), { threshold: 0.12 });
+  e.target.classList.toggle('in', e.isIntersecting);
+}), { threshold: 0.15 });
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+// Hero replays its entrance every time it comes back into view
+const heroIO = new IntersectionObserver(es => es.forEach(e => {
+  e.target.classList.toggle('on', e.intersectionRatio > 0.35);
+}), { threshold: [0, 0.35, 0.6, 1] });
+heroIO.observe(document.getElementById('top'));
 
 // ---------- Dashboard ----------
 const P = window.PRED;
