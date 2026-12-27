@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Karachi Traffic ML System | CS4640 CEP | v1.2</title>
+<style>
+  :root{--navy:#0a1f3d;--blue:#13315c;--accent:#e76f51;--gold:#f4a261;--teal:#2a9d8f;--bg:#f5f7fb;--text:#1b2233;--muted:#5b6478;--line:#e2e7f1}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:"Segoe UI",system-ui,Arial,sans-serif;color:var(--text);background:#fff;line-height:1.65;overflow-x:hidden}
+  a{color:var(--blue)}
+  h1,h2,h3{font-weight:700}
+
+  /* Progress & nav */
+  .progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--accent));width:0;z-index:70}
+  nav{position:sticky;top:0;z-index:60;background:rgba(10,31,61,.92);backdrop-filter:blur(8px);display:flex;justify-content:center;gap:18px;padding:12px 16px;flex-wrap:wrap}
+  nav a{color:#d9e4f4;text-decoration:none;font-size:13px;letter-spacing:.4px}
+  nav a:hover{color:var(--gold)}
+
+  section{padding:90px 8vw 40px;max-width:1220px;margin:0 auto;position:relative}
+  section.band{max-width:none;background:var(--bg)}
+  section.band>div{max-width:1220px;margin:0 auto}
+  .kicker{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--accent);font-weight:700;margin-bottom:8px}
+  h2{font-size:clamp(28px,3.4vw,42px);color:var(--navy);margin-bottom:12px;line-height:1.2}
+  h3{font-size:20px;color:var(--blue);margin:24px 0 10px}
+  p{margin-bottom:12px;max-width:880px}
+  .lead{font-size:18px;color:var(--muted);max-width:840px}
+
+  /* Reveal animations */
+  .reveal{opacity:0;transform:translateY(40px);filter:blur(6px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1),filter .9s}
+  .reveal.in{opacity:1;transform:none;filter:none}
+  .d1{transition-delay:.1s}.d2{transition-delay:.2s}.d3{transition-delay:.3s}
+
+  /* Hero */
+  .hero{position:relative;min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;color:#fff;overflow:hidden;background:radial-gradient(ellipse at 20% 10%,#1f4e79 0%,transparent 55%),radial-gradient(ellipse at 90% 90%,#e76f51 0%,transparent 45%),var(--navy);padding:120px 8vw 90px;max-width:none}
+  #bg{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:.85}
+  .hero>*:not(#bg){position:relative;z-index:1}
+  .hero .uni{font-size:13px;letter-spacing:4px;text-transform:uppercase;color:var(--gold)}
+  .hero h1{font-size:clamp(34px,5.4vw,66px);line-height:1.08;margin:20px auto;max-width:1000px;text-shadow:0 6px 30px rgba(0,0,0,.35)}
+  .hero .course{font-size:16px;color:#cfe0f5}
+  .members{display:flex;gap:18px;justify-content:center;flex-wrap:wrap;margin:36px 0 18px}
+  .member{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:18px 28px;min-width:250px;backdrop-filter:blur(4px);transition:transform .4s,background .4s}
+  .member:hover{transform:translateY(-6px);background:rgba(255,255,255,.14)}
+  .member b{display:block;font-size:20px}
+  .member span{font-size:14px;color:#cfe0f5}
+  .instructor{color:#e6eef9;font-size:15px}
+  .scroll-cue{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);color:#cfe0f5;font-size:12px;letter-spacing:3px;text-transform:uppercase;z-index:1}
+  .scroll-cue::after{content:"";display:block;width:1px;height:38px;background:linear-gradient(#f4a261,transparent);margin:8px auto 0;animation:drip 2s infinite}
+  @keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}100%{transform:scaleY(0);transform-origin:bottom}}
+  .btn{display:inline-block;padding:12px 24px;border-radius:26px;text-decoration:none;font-size:14px;font-weight:700;margin:6px;transition:transform .3s,box-shadow .3s}
+  .btn:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.25)}
+  .btn.primary{background:var(--gold);color:var(--navy)}
+  .btn.ghost{border:1px solid rgba(255,255,255,.45);color:#fff}
+
+  /* Cards */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px;margin-top:22px}
+  .card{background:#fff;border-radius:16px;padding:24px;box-shadow:0 8px 26px rgba(10,31,61,.08);border-top:4px solid var(--teal);transition:transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s}
+  .card:hover{transform:translateY(-8px) scale(1.01);box-shadow:0 18px 40px rgba(10,31,61,.16)}
+  .card.warn{border-top-color:var(--accent)}
+  .num{font-size:40px;font-weight:800;color:var(--navy);line-height:1.1}
+  .label{color:var(--muted);font-size:14px}
+  .box{background:#fff8ea;border-left:5px solid var(--gold);padding:18px 20px;border-radius:10px;margin-top:20px;max-width:900px}
+  table{width:100%;border-collapse:collapse;margin-top:16px;background:#fff;font-size:15px;border-radius:12px;overflow:hidden;box-shadow:0 6px 20px rgba(10,31,61,.07)}
+  th,td{padding:12px 15px;border-bottom:1px solid var(--line);text-align:left}
+  th{background:var(--navy);color:#fff;font-weight:600}
+  tr.best td{background:#e6f5f2;font-weight:700}
+
+  /* Figures with parallax-ish hover */
+  .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px;margin-top:24px}
+  .figure{background:#fff;border-radius:18px;padding:16px;box-shadow:0 10px 30px rgba(10,31,61,.1);overflow:hidden;transition:transform .5s,box-shadow .5s}
+  .figure:hover{transform:translateY(-6px);box-shadow:0 22px 48px rgba(10,31,61,.2)}
+  .figure img{width:100%;height:auto;border-radius:10px;display:block;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+  .figure:hover img{transform:scale(1.03)}
+  .figure figcaption{color:var(--muted);font-size:14px;margin-top:10px}
+  .wide{grid-column:1/-1}
+
+  /* Dashboard */
+  .dash{background:#fff;border-radius:20px;box-shadow:0 16px 46px rgba(10,31,61,.14);padding:26px;display:grid;grid-template-columns:330px 1fr;gap:28px;margin-top:22px}
+  @media(max-width:900px){.dash{grid-template-columns:1fr}}
+  .panel-title{font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;font-weight:700}
+  .controls label{display:block;font-size:12px;color:var(--muted);margin:14px 0 5px;text-transform:uppercase;letter-spacing:1px;font-weight:700}
+  select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px;background:#fff}
+  input[type=range]{width:100%;accent-color:var(--accent)}
+  .check{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:15px}
+  .result{text-align:center;padding:22px 14px;border-radius:16px;background:linear-gradient(160deg,#f5f7fb,#eaf1fb);margin-top:20px}
+  .result .big{font-size:56px;font-weight:800;color:var(--navy);transition:all .4s}
+  .badge{display:inline-block;padding:6px 16px;border-radius:22px;font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#fff;margin-top:8px}
+  .low{background:#2a9d8f}.moderate{background:#e9c46a;color:#222}.high{background:#e76f51}.severe{background:#9d0208}
+  .guess{margin-top:16px;padding:16px;border:2px dashed var(--gold);border-radius:14px;background:#fffbf2}
+  .guess button{margin-top:10px}
+  button{font:inherit;cursor:pointer;border:none;border-radius:10px;padding:10px 16px;background:var(--navy);color:#fff;font-weight:700;transition:transform .2s,background .2s}
+  button:hover{transform:translateY(-2px);background:var(--blue)}
+  button.alt{background:var(--gold);color:var(--navy)}
+  #chart{width:100%;height:auto}
+  .legend{font-size:13px;color:var(--muted);margin-top:8px}
+  .finder{margin-top:18px;padding:16px;border-radius:14px;background:var(--bg)}
+  .finder .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .finder select{width:auto;min-width:110px}
+  .heat{display:grid;grid-template-columns:150px repeat(24,1fr);gap:3px;font-size:11px;margin-top:10px;align-items:center}
+  .heat .c{height:30px;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;cursor:pointer;transition:transform .15s}
+  .heat .c:hover{transform:scale(1.15)}
+  .heat .rl{color:var(--muted);font-weight:700;font-size:13px}
+  .heat .hl{color:var(--muted);text-align:center;font-size:10px}
+  .sel{outline:3px solid var(--navy)}
+  .scale{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px;font-size:12px}
+  .scale span{padding:4px 10px;border-radius:12px;color:#fff;font-weight:700}
+
+  /* Steps */
+  .steps{counter-reset:s;margin-top:18px}
+  .steps li{list-style:none;position:relative;padding-left:48px;margin-bottom:14px}
+  .steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;text-align:center;line-height:32px;font-weight:800}
+  code{background:#eef2f9;padding:2px 7px;border-radius:6px;font-size:14px}
+
+  footer{background:var(--navy);color:#cfe0f5;text-align:center;padding:30px 16px;font-size:14px;margin-top:60px}
+
+  /* Pop-out portraits (hero) */
+  .members{margin:44px 0 100px}
+  .portrait{position:relative;width:250px;height:300px;perspective:900px;transform-style:preserve-3d;transition:transform .25s ease-out;animation:pop 1.1s cubic-bezier(.2,1.3,.4,1) backwards}
+  .portrait:nth-child(2){animation-delay:.25s}
+  .portrait img{width:100%;height:100%;object-fit:cover;border-radius:20px;display:block;box-shadow:0 34px 60px rgba(0,0,0,.5);transform:translateZ(60px);animation:float 5s ease-in-out infinite}
+  .portrait:nth-child(2) img{animation-delay:-2.5s}
+  .ring{position:absolute;inset:-14px;border-radius:28px;border:2px solid rgba(244,162,97,.7);box-shadow:0 0 36px rgba(244,162,97,.45);transform:translateZ(20px);animation:glow 3s ease-in-out infinite;pointer-events:none}
+  .pname{position:absolute;left:0;right:0;bottom:-70px;transform:translateZ(80px);text-align:center;text-shadow:0 4px 14px rgba(0,0,0,.6)}
+  .pname b{display:block;font-size:20px}
+  .pname span{font-size:14px;color:#cfe0f5}
+  @keyframes pop{from{opacity:0;transform:translateY(70px) scale(.7) rotate(-5deg)}to{opacity:1;transform:none}}
+  @keyframes float{0%,100%{transform:translateZ(60px) translateY(0)}50%{transform:translateZ(60px) translateY(-12px)}}
+  @keyframes glow{0%,100%{box-shadow:0 0 30px rgba(244,162,97,.35)}50%{box-shadow:0 0 62px rgba(244,162,97,.85)}}
+  @media(max-width:600px){.portrait{width:190px;height:230px}}
+
+  /* Hero stage: left person, centre story, right person */
+  .stage{display:grid;grid-template-columns:270px 1fr 270px;align-items:center;gap:24px;width:100%;max-width:1320px;margin:0 auto;position:relative;z-index:1}
+  .person{display:flex;flex-direction:column;align-items:center}
+  .hero.on .person.left{animation:fromLeft 1.3s cubic-bezier(.2,1,.3,1) backwards}
+  .hero.on .person.right{animation:fromRight 1.3s .3s cubic-bezier(.2,1,.3,1) backwards}
+  .portrait{width:250px;height:300px;animation:none}
+  .portrait:nth-child(2){animation:none}
+  .pname{position:static;transform:none;margin-top:28px;text-align:center}
+  .hero.on .pname{animation:fadeUp .9s 1.6s backwards}
+  .pname b{display:block;font-size:20px}
+  .pname span{font-size:14px;color:#cfe0f5}
+  .center{text-align:center}
+  .hero.on .center>*{animation:fadeUp .9s backwards}
+  .center .uni{animation-delay:.2s}
+  .center h1{animation-delay:.5s;margin:18px auto}
+  .center .course{animation-delay:.9s}
+  .trafficline{display:block;width:100%;max-width:440px;height:90px;margin:20px auto 10px;overflow:visible;animation-delay:1.1s}
+  .trafficline polyline{fill:none;stroke:#f4a261;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;filter:drop-shadow(0 0 6px rgba(244,162,97,.8))}
+  .center .instructor{animation-delay:1.9s;color:#e6eef9}
+  .center .hero-btns{animation-delay:2.2s}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+  @keyframes fromLeft{from{opacity:0;transform:translateX(-240px) rotate(-8deg)}to{opacity:1;transform:none}}
+  @keyframes fromRight{from{opacity:0;transform:translateX(240px) rotate(8deg)}to{opacity:1;transform:none}}
+  .hero.on .trafficline polyline{animation:draw 2.6s 1.4s ease forwards}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  .members{margin:30px 0}
+  @media(max-width:860px){
+    .stage{grid-template-columns:1fr 1fr;gap:18px}
+    .center{grid-column:1/-1;order:-1}
+    .portrait{width:170px;height:205px}
+  }
+</style>
+</head>
+<body>
+
+<div class="progress" id="progress"></div>
+
+<nav>
+  <a href="#top">Home</a>
+  <a href="#data">Data</a>
+  <a href="#video">Video</a>
+  <a href="#dashboard">Dashboard</a>
+  <a href="#models">Models</a>
+  <a href="#accidents">Accidents</a>
+  <a href="#history">Sindh</a>
+  <a href="#weather">Weather</a>
+  <a href="#routes">Routes</a>
+  <a href="#limits">Limits</a>
+  <a href="#qa">Q&amp;A</a>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="top">
+  <canvas id="bg"></canvas>
+  <div class="stage">
+    <div class="person left">
+      <div class="portrait" data-tilt><div class="ring"></div><img src="figures/azlan.png" alt="Azlan"></div>
+      <div class="pname"><b>Azlan</b><span>FA23-BECE-0010</span></div>
+    </div>
+    <div class="center">
+      <div class="uni">Mohammad Ali Jinnah University, Karachi &middot; BE CSE AM</div>
+      <h1>Machine Learning for Karachi Traffic: Congestion Prediction and Accident Detection</h1>
+      <div class="course">Complex Engineering Problem &middot; Introduction to Machine Learning (CS4640)</div>
+      <svg class="trafficline" viewBox="0 0 420 90" aria-hidden="true"><polyline pathLength="1" points="0,70 40,60 80,64 120,40 160,46 200,20 240,34 280,14 320,40 360,30 420,58"/></svg>
+      <div class="instructor">Course Instructor: Engr. Dr. Akram Hussain</div>
+      <div class="hero-btns">
+        <a class="btn primary" href="#dashboard">Open the prediction dashboard</a>
+        <a class="btn ghost" href="#data">Start the story</a>
+      </div>
+    </div>
+    <div class="person right">
+      <div class="portrait" data-tilt><div class="ring"></div><img src="figures/lovekumar.png" alt="Love Kumar"></div>
+      <div class="pname"><b>Love Kumar</b><span>FA23-BECE-0042</span></div>
+    </div>
+  </div>
+  <div class="scroll-cue">Scroll</div>
+</header>
+
+<!-- DATA -->
+<section id="data">
+  <div class="kicker">01 &middot; The problem and the data</div>
+  <h2 class="reveal">Congestion costs time, and sometimes lives</h2>
+  <p class="lead reveal">Major Karachi roads such as Shahrah-e-Faisal, University Road, NIPA Chowrangi and I.I. Chundrigar Road face daily congestion and accidents. Authorities need to predict jams early, spot accidents on camera, understand long-term trends, and suggest other routes. This project connects five modules into one prototype.</p>
+  <div class="grid">
+    <div class="card reveal"><div class="label">Hourly traffic records</div><div class="num">4,032</div><div class="label">3 routes, 8 weeks (synthetic)</div></div>
+    <div class="card reveal d1"><div class="label">CCTV frames</div><div class="num">989</div><div class="label">accident and non-accident images</div></div>
+    <div class="card reveal d2"><div class="label">Sindh accident statistics</div><div class="num">10</div><div class="label">years, province level</div></div>
+    <div class="card reveal d3"><div class="label">Modules</div><div class="num">5</div><div class="label">plus an integrated dashboard</div></div>
+  </div>
+  <table class="reveal" style="margin-top:28px">
+    <tr><th>Dataset</th><th>Used for</th><th>Main limitation</th></tr>
+    <tr><td>Karachi Traffic (provided CSV)</td><td>Congestion levels and travel time</td><td>Synthetic; no dates in the file</td></tr>
+    <tr><td>CCTV accident frames</td><td>Accident detection</td><td>Not from Karachi</td></tr>
+    <tr><td>Sindh accidents (PBS, Open Data Pakistan)</td><td>Historical trends</td><td>Province level; no coordinates</td></tr>
+    <tr><td>Open-Meteo archive</td><td>Weather features</td><td>Dates assumed for alignment</td></tr>
+    <tr><td>OpenStreetMap</td><td>Road network and routing</td><td>No live traffic</td></tr>
+  </table>
+  <div class="figs">
+    <div class="figure reveal"><img src="figures/eda_factors.png" alt="Congestion classes, rain and events"><figcaption>Class counts, and how rain and events change travel time.</figcaption></div>
+    <div class="figure reveal d1"><img src="figures/eda_heatmap.png" alt="Travel time by day and hour"><figcaption>Average travel time by day and hour. Weekday peaks stand out clearly.</figcaption></div>
+    <div class="figure wide reveal"><img src="figures/eda_hourly.png" alt="Mean travel time by hour for each route"><figcaption>Mean travel time by hour for each route. Shahrah-e-Faisal is the slowest corridor, University Road the fastest.</figcaption></div>
+  </div>
+</section>
+
+<!-- SUMMARY VIDEO -->
+<section class="band" id="video">
+  <div>
+    <div class="kicker">Summary video</div>
+    <h2 class="reveal">The whole project in 80 seconds</h2>
+    <p class="lead reveal">A narrated summary of the problem, the models, the accident detector, the Sindh history and the routes.</p>
+    <div class="figure reveal" style="max-width:900px;margin-top:20px"><video controls preload="metadata" playsinline style="width:100%;border-radius:12px;display:block" src="karachi_traffic_cep_summary.mp4"></video></div>
+  </div>
+</section>
+
+
+
+<!-- DASHBOARD -->
+<section class="band" id="dashboard">
+  <div>
+    <div class="kicker">02 &middot; Interactive dashboard</div>
+    <h2 class="reveal">Predict Karachi traffic yourself</h2>
+    <p class="lead reveal">Pick a route, a day and an hour. The predictions come from the proposed hybrid model trained on weeks 1 to 8 of the dataset. Turn on <b>Guess first</b> to make your own prediction before the answer is shown.</p>
+
+    <div class="dash reveal">
+      <div class="controls">
+        <div class="panel-title">Controls</div>
+        <label for="route">Route</label>
+        <select id="route"></select>
+        <label for="compare">Compare with (optional)</label>
+        <select id="compare"></select>
+        <label for="day">Day of week</label>
+        <select id="day"></select>
+        <label for="hour">Hour: <span id="hourVal">09:00</span></label>
+        <input type="range" id="hour" min="0" max="23" value="9">
+        <div class="check"><input type="checkbox" id="rain" style="width:18px;height:18px"><label for="rain" style="margin:0;text-transform:none;letter-spacing:0;font-size:15px;color:var(--text)">Rainy weather</label></div>
+        <div class="check"><input type="checkbox" id="guessMode" style="width:18px;height:18px"><label for="guessMode" style="margin:0;text-transform:none;letter-spacing:0;font-size:15px;color:var(--text)">Guess first (hide answer)</label></div>
+
+        <div class="guess" id="guessBox" style="display:none">
+          <div class="label">Your guess: what is the congestion level?</div>
+          <select id="guessLevel" style="margin-top:8px">
+            <option value="low">Low</option><option value="moderate">Moderate</option><option value="high">High</option><option value="severe">Severe</option>
+          </select>
+          <button id="reveal" class="alt">Reveal the answer</button>
+        </div>
+
+        <div class="result" id="resultBox">
+          <div class="label">Estimated travel time</div>
+          <div class="big" id="mins">--</div>
+          <div class="label">minutes on <span id="resRoute">--</span></div>
+          <div><span class="badge" id="lvl">--</span></div>
+          <div class="label" id="cmpLine" style="margin-top:10px"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="panel-title">Predicted travel time across the day</div>
+        <svg id="chart" viewBox="0 0 700 320" role="img" aria-label="Predicted travel time by hour"></svg>
+        <div class="legend">Dots show the level at each hour. Level thresholds are relative to the route's free-flow time: Low below 1.3x, Moderate 1.3x to 1.8x, High 1.8x to 2.2x, Severe above 2.2x. The Severe level is our own threshold.</div>
+
+        <div class="finder">
+          <div class="panel-title" style="margin-bottom:10px">Best time to travel</div>
+          <div class="row">
+            From <select id="fromH"></select> to <select id="toH"></select>
+            <button id="findBtn">Find the fastest hour</button>
+          </div>
+          <div class="label" id="finderOut" style="margin-top:10px">Choose a window and press the button.</div>
+        </div>
+
+        <div style="margin-top:22px">
+          <div class="panel-title">Heatmap: all routes, selected day and rain setting</div>
+          <div class="heat" id="heat"></div>
+          <div class="scale">
+            <span style="background:#2a9d8f">Low</span><span style="background:#e9c46a;color:#222">Moderate</span><span style="background:#e76f51">High</span><span style="background:#9d0208">Severe</span>
+          </div>
+          <div class="legend">Click any cell to load that route and hour into the controls above.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="box reveal" style="margin-top:24px"><b>How to run it live:</b> the same predictions are also available in the Colab Gradio dashboard, which runs the model on the uploaded data. The static dashboard here uses the saved predictions, so it works on any device without Python.</div>
+  </div>
+</section>
+
+<!-- MODELS -->
+<section id="models">
+  <div class="kicker">03 &middot; Modules 1 and 8</div>
+  <h2 class="reveal">Model comparison (test: weeks 7 and 8)</h2>
+  <div class="grid">
+    <div class="card reveal"><div class="label">Proposed hybrid, macro-F1</div><div class="num">0.857</div><div class="label">four congestion levels</div></div>
+    <div class="card reveal d1"><div class="label">Random Forest, macro-F1</div><div class="num">0.787</div><div class="label">baseline</div></div>
+    <div class="card reveal d2"><div class="label">Hybrid travel-time MAE</div><div class="num">1.45</div><div class="label">minutes (Linear Regression: 5.17)</div></div>
+  </div>
+  <table class="reveal">
+    <tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>F1</th></tr>
+    <tr><td>Decision Tree</td><td>0.880</td><td>0.812</td><td>0.859</td><td>0.833</td></tr>
+    <tr><td>Random Forest</td><td>0.885</td><td>0.790</td><td>0.785</td><td>0.787</td></tr>
+    <tr class="best"><td>Proposed hybrid</td><td>0.900</td><td>0.868</td><td>0.851</td><td>0.857</td></tr>
+  </table>
+  <div class="box reveal"><b>Why the hybrid helps:</b> it averages three ensembles to reduce variance, then turns the predicted travel time into a level using the route thresholds. Part of the gain comes from how the labels were defined, so it may not hold with real labels.</div>
+  <div class="figs">
+    <div class="figure reveal"><img src="figures/cm_traffic.png" alt="Confusion matrices"><figcaption>Confusion matrices: Random Forest (left) and proposed hybrid (right).</figcaption></div>
+    <div class="figure reveal d1"><img src="figures/reg_scatter.png" alt="Actual vs predicted travel time"><figcaption>Actual versus predicted travel time for the proposed hybrid.</figcaption></div>
+    <div class="figure wide reveal"><img src="figures/importance.png" alt="Feature importance"><figcaption>Feature importance. Hour of day and route dominate; rain has a smaller direct effect.</figcaption></div>
+  </div>
+</section>
+
+<!-- ACCIDENTS -->
+<section class="band" id="accidents">
+  <div>
+    <div class="kicker">04 &middot; Module 2</div>
+    <h2 class="reveal">Accident detection from CCTV frames</h2>
+    <div class="grid">
+      <div class="card reveal"><div class="label">CNN, dataset split</div><div class="num">0.891</div><div class="label">F1 (4 false positives, 6 false negatives)</div></div>
+      <div class="card warn reveal d1"><div class="label">CNN, unseen clips</div><div class="num">0.000</div><div class="label">F1: predicts no accident for every frame</div></div>
+      <div class="card warn reveal d2"><div class="label">MobileNetV2, unseen clips</div><div class="num">0.547</div><div class="label">F1, accuracy 52.9%</div></div>
+    </div>
+    <div class="box reveal"><b>Honest reading:</b> frames from the same clip appear in both train and test sets, so the high score mostly reflects scenes the model has already seen. On unseen clips the detector is close to chance, so it must not raise real alerts without local footage and human confirmation.</div>
+    <div class="figs">
+      <div class="figure reveal"><img src="figures/cm_accident.png" alt="Accident confusion matrices"><figcaption>Confusion matrices for both models on both splits.</figcaption></div>
+      <div class="figure reveal d1"><img src="figures/errors.png" alt="False positives and false negatives"><figcaption>Examples of false positives and false negatives (MobileNetV2, unseen clips).</figcaption></div>
+    </div>
+  </div>
+</section>
+
+<!-- HISTORY -->
+<section id="history">
+  <div class="kicker">05 &middot; Module 3</div>
+  <h2 class="reveal">Accidents in Sindh, 2010 to 2020</h2>
+  <div class="grid">
+    <div class="card reveal"><div class="label">Accidents, change over the period</div><div class="num">-32%</div></div>
+    <div class="card reveal d1"><div class="label">Persons killed, change</div><div class="num">-20%</div></div>
+    <div class="card warn reveal d2"><div class="label">Fatal share of accidents</div><div class="num">59.7% &rarr; 66.7%</div><div class="label">fewer accidents, but more severe</div></div>
+  </div>
+  <div class="figs">
+    <div class="figure wide reveal"><img src="figures/sindh_trends.png" alt="Sindh accident trends"><figcaption>Province-level trends in accidents, deaths and injuries, and the fatal share.</figcaption></div>
+    <div class="figure reveal"><img src="figures/sindh_clusters.png" alt="Clusters of years"><figcaption>K-Means groups of years. Silhouette is at most 0.46 and there are only 10 years, so the grouping is descriptive only.</figcaption></div>
+  </div>
+  <div class="box reveal"><b>Limit:</b> the records have no coordinates, so we do not claim any road-level hotspot. Hotspot mapping needs geocoded incident data, after which DBSCAN can be applied.</div>
+</section>
+
+<!-- WEATHER -->
+<section class="band" id="weather">
+  <div>
+    <div class="kicker">06 &middot; Module 4</div>
+    <h2 class="reveal">Weather impact</h2>
+    <div class="grid">
+      <div class="card reveal"><div class="label">MAE without rain information</div><div class="num">1.93 min</div></div>
+      <div class="card reveal d1"><div class="label">MAE with rain information</div><div class="num">1.45 min</div></div>
+      <div class="card reveal d2"><div class="label">Error on rainy hours</div><div class="num">6.02 &rarr; 2.31</div><div class="label">minutes, without &rarr; with rain data</div></div>
+    </div>
+    <p class="reveal" style="margin-top:18px">The rain flag matters a lot in this dataset. Open-Meteo weather was joined using an assumed eight-week window from 1 July 2024, so its extra effect should be read as an integration demonstration, not a measured result.</p>
+  </div>
+</section>
+
+<!-- ROUTES -->
+<section id="routes">
+  <div class="kicker">07 &middot; Module 5</div>
+  <h2 class="reveal">Route recommendation</h2>
+  <p class="lead reveal">Road data comes from OpenStreetMap. Each road segment costs its length divided by an assumed free-flow speed, multiplied by the predicted congestion ratio. A* finds the best route, and alternatives are found by penalising roads already used.</p>
+  <table class="reveal">
+    <tr><th>From (to Merewether Tower)</th><th>Time</th><th>Best estimated time (min)</th><th>Distance (km)</th></tr>
+    <tr class="best"><td>Star Gate</td><td>09:00</td><td>43.5</td><td>16.9</td></tr>
+    <tr><td>Star Gate</td><td>14:00</td><td>34.1</td><td>16.9</td></tr>
+    <tr><td>NIPA Chowrangi</td><td>09:00</td><td>33.2</td><td>12.9</td></tr>
+    <tr><td>NIPA Chowrangi</td><td>14:00</td><td>25.8</td><td>12.9</td></tr>
+  </table>
+  <div class="box reveal"><b>Prototype only:</b> the routing ignores signals, closures and live conditions, and the times are estimates, not measured journeys.</div>
+</section>
+
+<!-- LIMITS -->
+<section class="band" id="limits">
+  <div>
+    <div class="kicker">08 &middot; Honesty first</div>
+    <h2 class="reveal">Limitations</h2>
+    <div class="grid">
+      <div class="card warn reveal"><b>Synthetic traffic</b><p class="label">Results apply to the provided synthetic data only.</p></div>
+      <div class="card warn reveal d1"><b>Non-Karachi CCTV</b><p class="label">Accident frames are not from Karachi.</p></div>
+      <div class="card warn reveal d2"><b>No coordinates</b><p class="label">Sindh data is province level, so no hotspot map.</p></div>
+      <div class="card warn reveal d3"><b>Prototype routing</b><p class="label">Not a live navigation service.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONCLUSION -->
+<section id="qa">
+  <div class="kicker">09 &middot; Conclusion</div>
+  <h2 class="reveal">What we learned</h2>
+  <p class="lead reveal">Five modules are integrated into one prototype. The hybrid model improves congestion prediction on the synthetic data. Accident detection needs local, labelled footage before it can be used. Sindh statistics support province-level trends. Real Karachi data with timestamps and coordinates is the main next step.</p>
+  <ol class="steps reveal">
+    <li>Try the dashboard: pick a route, day and hour, then compare with another route.</li>
+    <li>Use Guess first to test your own understanding of the congestion levels.</li>
+    <li>Use the best-time finder to choose the fastest window for a trip.</li>
+  </ol>
+  <p class="reveal" style="margin-top:20px">Thank you. We welcome questions from the instructor and the class.</p>
+  <div class="members reveal">
+    <div class="member"><b>Azlan</b><span>FA23-BECE-0010</span></div>
+    <div class="member"><b>Love Kumar</b><span>FA23-BECE-0042</span></div>
+  </div>
+</section>
+
+<footer>
+  Intelligent ML Traffic System for Karachi &middot; CS4640 CEP &middot; Instructor: Engr. Dr. Akram Hussain &middot; v1.2
+</footer>
+
+<script src="data.js"></script>
+<script>
+// ---------- Cinematic background (canvas, no external library) ----------
+(function(){
+  const c = document.getElementById('bg'); if(!c) return;
+  const ctx = c.getContext('2d');
+  let W, H, pts = [], t = 0;
+  function size(){ W = c.width = c.offsetWidth; H = c.height = c.offsetHeight; }
+  function init(){
+    size(); pts = [];
+    const n = Math.min(120, Math.floor(W * H / 12000));
+    for(let i=0;i<n;i++) pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4,r:Math.random()*2+.5});
+  }
+  function draw(){
+    t += .005;
+    ctx.clearRect(0,0,W,H);
+    // flowing light waves
+    for(let k=0;k<3;k++){
+      ctx.beginPath();
+      for(let x=0;x<=W;x+=12){
+        const y = H*(.55+.12*k) + Math.sin(x*.006+t*(1+k*.4)+k)*38 + Math.sin(x*.013-t*.8)*14;
+        x===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+      }
+      ctx.strokeStyle = `rgba(244,162,97,${.10+k*.05})`; ctx.lineWidth = 2; ctx.stroke();
+    }
+    // drifting particles and links
+    pts.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.x<0||p.x>W) p.vx*=-1; if(p.y<0||p.y>H) p.vy*=-1;
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fillStyle='rgba(255,255,255,.55)'; ctx.fill();
+    });
+    for(let i=0;i<pts.length;i++) for(let j=i+1;j<pts.length;j++){
+      const dx=pts[i].x-pts[j].x, dy=pts[i].y-pts[j].y, d=Math.hypot(dx,dy);
+      if(d<110){ ctx.beginPath(); ctx.moveTo(pts[i].x,pts[i].y); ctx.lineTo(pts[j].x,pts[j].y); ctx.strokeStyle=`rgba(255,255,255,${.12*(1-d/110)})`; ctx.stroke(); }
+    }
+    requestAnimationFrame(draw);
+  }
+  addEventListener('resize', init);
+  init(); draw();
+})();
+
+// ---------- Tilt effect on hero portraits ----------
+document.querySelectorAll('[data-tilt]').forEach(el=>{
+  el.addEventListener('mousemove',e=>{
+    const r=el.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+    el.style.transform=`rotateX(${(-y*16).toFixed(2)}deg) rotateY(${(x*16).toFixed(2)}deg) scale(1.05)`;
+  });
+  el.addEventListener('mouseleave',()=>{ el.style.transform=''; });
+});
+
+// ---------- Scroll progress and reveal ----------
+const bar = document.getElementById('progress');
+addEventListener('scroll', () => {
+  const h = document.documentElement.scrollHeight - innerHeight;
+  bar.style.width = (scrollY / h * 100) + '%';
+}, {passive:true});
+const io = new IntersectionObserver(es => es.forEach(e => {
+  e.target.classList.toggle('in', e.isIntersecting);
+}), { threshold: 0.15 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+// Hero replays its entrance every time it comes back into view
+const heroIO = new IntersectionObserver(es => es.forEach(e => {
+  e.target.classList.toggle('on', e.intersectionRatio > 0.35);
+}), { threshold: [0, 0.35, 0.6, 1] });
+heroIO.observe(document.getElementById('top'));
+
+// ---------- Dashboard ----------
+const P = window.PRED;
+const LEVELS = ['low','moderate','high','severe'];
+const LEVEL_TXT = { low:'Low', moderate:'Moderate', high:'High', severe:'Severe' };
+const COLOURS = { low:'#2a9d8f', moderate:'#e9c46a', high:'#e76f51', severe:'#9d0208' };
+const routeSel = document.getElementById('route');
+const cmpSel = document.getElementById('compare');
+const daySel = document.getElementById('day');
+const hourEl = document.getElementById('hour');
+const hourVal = document.getElementById('hourVal');
+const rainEl = document.getElementById('rain');
+const guessMode = document.getElementById('guessMode');
+const guessBox = document.getElementById('guessBox');
+const guessLevel = document.getElementById('guessLevel');
+const resultBox = document.getElementById('resultBox');
+const fromH = document.getElementById('fromH');
+const toH = document.getElementById('toH');
+
+Object.entries(P.routes).forEach(([code,name]) => routeSel.add(new Option(name, code)));
+cmpSel.add(new Option('None', ''));
+Object.entries(P.routes).forEach(([code,name]) => cmpSel.add(new Option(name, code)));
+P.days.forEach((d,i) => daySel.add(new Option(d, i)));
+for (let h=0; h<24; h++) { fromH.add(new Option(String(h).padStart(2,'0')+':00', h)); toH.add(new Option(String(h).padStart(2,'0')+':00', h)); }
+routeSel.value = 'A'; cmpSel.value = 'B'; daySel.value = 0; fromH.value = 6; toH.value = 11;
+
+const fmt = h => String(h).padStart(2,'0') + ':00';
+const lookup = (r,d,w,h) => P.rows.find(x => x.r===r && x.d===+d && x.w===w && x.h===h);
+const routeName = c => P.routes[c];
+
+function drawChart(r, cmp, d, w, hour){
+  const W=700, H=320, pad={l:52,r:20,t:20,b:40};
+  const pts = Array.from({length:24},(_,h)=>lookup(r,d,w,h));
+  const cpts = cmp ? Array.from({length:24},(_,h)=>lookup(cmp,d,w,h)) : null;
+  const all = pts.concat(cpts||[]);
+  const max = Math.max(...all.map(p=>p.m))*1.1;
+  const x = h => pad.l + h*(W-pad.l-pad.r)/23;
+  const y = v => H-pad.b - v/max*(H-pad.t-pad.b);
+  let s='';
+  for(let g=0; g<=4; g++){
+    const v = max*g/4;
+    s += `<line x1="${pad.l}" x2="${W-pad.r}" y1="${y(v)}" y2="${y(v)}" stroke="#e2e7f1"/>`;
+    s += `<text x="${pad.l-8}" y="${y(v)+4}" font-size="12" text-anchor="end" fill="#5b6478">${v.toFixed(0)}</text>`;
+  }
+  for(let h=0; h<24; h+=3) s += `<text x="${x(h)}" y="${H-14}" font-size="12" text-anchor="middle" fill="#5b6478">${fmt(h)}</text>`;
+  // shaded current hour
+  s += `<line x1="${x(+hour)}" x2="${x(+hour)}" y1="${pad.t}" y2="${H-pad.b}" stroke="#13315c" stroke-dasharray="4 4" opacity=".4"/>`;
+  if (cpts){
+    const cp = cpts.map((p,h)=>`${h?'L':'M'}${x(h)},${y(p.m)}`).join(' ');
+    s += `<path d="${cp}" fill="none" stroke="#e76f51" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+  }
+  const path = pts.map((p,h)=>`${h?'L':'M'}${x(h)},${y(p.m)}`).join(' ');
+  s += `<path d="${path}" fill="none" stroke="#13315c" stroke-width="3"/>`;
+  pts.forEach((p,h)=>{
+    const sel = h === +hour;
+    s += `<circle cx="${x(h)}" cy="${y(p.m)}" r="${sel?8:4}" fill="${COLOURS[p.l]}" stroke="#fff" stroke-width="${sel?2:1}"/>`;
+  });
+  s += `<text x="${pad.l}" y="${pad.t-4}" font-size="12" fill="#13315c">Solid: ${routeName(r)}${cpts?'  |  Dashed: '+routeName(cmp):''}</text>`;
+  document.getElementById('chart').innerHTML = s;
+}
+
+function drawHeat(d, w){
+  const el = document.getElementById('heat');
+  const sel = { r: routeSel.value, h: +hourEl.value };
+  let html = '<div></div>' + Array.from({length:24},(_,h)=>`<div class="hl">${h}</div>`).join('');
+  ['A','B','C'].forEach(r=>{
+    html += `<div class="rl">${routeName(r).split(' ')[0]} ${routeName(r).split(' ').slice(1).join(' ')}</div>`;
+    for(let h=0; h<24; h++){
+      const p = lookup(r,d,w,h);
+      const cls = (r===sel.r && h===sel.h) ? 'c sel' : 'c';
+      html += `<div class="${cls}" style="background:${COLOURS[p.l]}" title="${routeName(r)} ${fmt(h)}: ${p.m.toFixed(1)} min" data-r="${r}" data-h="${h}">${p.m>=10?Math.round(p.m):''}</div>`;
+    }
+  });
+  el.innerHTML = html;
+  el.querySelectorAll('.c').forEach(cell=>cell.addEventListener('click',()=>{
+    routeSel.value = cell.dataset.r; hourEl.value = cell.dataset.h; update();
+  }));
+}
+
+function update(){
+  const r = routeSel.value, d = daySel.value, w = rainEl.checked?1:0, h = +hourEl.value;
+  hourVal.textContent = fmt(h);
+  const p = lookup(r,d,w,h);
+  const cmp = cmpSel.value;
+  document.getElementById('resRoute').textContent = routeName(r);
+  if (guessMode.checked && !window._revealed){
+    guessBox.style.display = 'block';
+    document.getElementById('mins').textContent = '???';
+    const b = document.getElementById('lvl'); b.textContent = 'Hidden'; b.className = 'badge';
+    b.style.background = '#5b6478';
+  } else {
+    guessBox.style.display = guessMode.checked ? 'block' : 'none';
+    document.getElementById('mins').textContent = p.m.toFixed(1);
+    const b = document.getElementById('lvl');
+    b.textContent = LEVEL_TXT[p.l]; b.className = 'badge ' + p.l; b.style.background = '';
+  }
+  const cl = document.getElementById('cmpLine');
+  if (cmp){
+    const q = lookup(cmp,d,w,h);
+    const diff = (q.m - p.m);
+    cl.textContent = `${routeName(cmp)}: ${q.m.toFixed(1)} min (${diff>=0?'+':''}${diff.toFixed(1)} min vs selected)`;
+  } else cl.textContent = '';
+  drawChart(r, cmp && cmp!==r ? cmp : null, d, w, h);
+  drawHeat(d, w);
+}
+
+document.getElementById('reveal').addEventListener('click', ()=>{ window._revealed = true; update(); });
+document.getElementById('guessMode').addEventListener('change', ()=>{ window._revealed = false; update(); });
+document.getElementById('findBtn').addEventListener('click', ()=>{
+  const a = +fromH.value, b = +toH.value, r = routeSel.value, d = daySel.value, w = rainEl.checked?1:0;
+  const hours = [];
+  if (a <= b) for (let h=a; h<=b; h++) hours.push(h); else { for (let h=a; h<24; h++) hours.push(h); for (let h=0; h<=b; h++) hours.push(h); }
+  let best = null;
+  hours.forEach(h=>{ const p = lookup(r,d,w,h); if(!best || p.m < best.m) best = {h, m:p.m, l:p.l}; });
+  document.getElementById('finderOut').innerHTML = `Fastest hour in this window: <b>${fmt(best.h)}</b> with an estimated <b>${best.m.toFixed(1)} min</b> (${LEVEL_TXT[best.l]}) on ${routeName(r)}.`;
+  hourEl.value = best.h; update();
+});
+[routeSel, cmpSel, daySel, hourEl, rainEl].forEach(el=>el.addEventListener('input', ()=>{ window._revealed=false; update(); }));
+update();
+</script>
+</body>
+</html>
